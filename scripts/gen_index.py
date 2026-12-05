@@ -31,6 +31,9 @@ def humanSize(numBytes):
 
 
 def lastModified(path):
+	# Falls back to the file's mtime when there is no git history yet: the
+	# index is generated before the new ipk is committed, so a freshly added
+	# file has no last-changed commit and would otherwise show "-".
 	try:
 		out = subprocess.run(
 			["git", "log", "-1", "--format=%aI", "--", path.name],
@@ -41,7 +44,7 @@ def lastModified(path):
 			return dt.strftime("%Y-%m-%d %H:%M")
 	except Exception:
 		pass
-	return "-"
+	return datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d %H:%M")
 
 
 def main():
